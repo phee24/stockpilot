@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockPilot | Programmable Stock Markets on Base</title>
+<meta name="description" content="StockPilot: automate tokenized stocks on Base. DCA, limit orders and stop-loss rules evaluated against live xStocks prices. Base Stocks Maxxing Builder Quest 2026.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">SP</div>
+    <div>
+      <h1>StockPilot</h1>
+      <p>Programmable Stock Markets</p>
+    </div>
+  </div>
+  <div class="top-meta">
+    <span class="pill pill-base">Base Sepolia Testnet</span>
+    <span class="pill pill-quest">Base Stocks Maxxing Builder Quest 2026</span>
+    <span class="pill pill-live" id="feedStatus"><span class="dot"></span>Live feed: connecting...</span>
+  </div>
+</header>
+
+<div class="banner">
+  <strong>Simulation only.</strong>
+  StockPilot runs on Base Sepolia testnet with virtual USDC. No real transactions are sent and no wallet connection is required.
+  Prices are live market data from CoinGecko (xStocks by Backed Finance).
+</div>
+
+<main>
+  <section class="panel" id="marketPanel">
+    <div class="panel-head">
+      <h2>Live Tokenized Stocks</h2>
+      <div class="panel-actions">
+        <span class="muted" id="lastUpdated">Last update: --</span>
+        <button id="refreshBtn" class="btn btn-ghost">Refresh now</button>
+      </div>
+    </div>
+    <div id="priceGrid" class="price-grid"></div>
+    <div class="chart-wrap">
+      <div class="chart-head">
+        <h3 id="chartTitle">NVIDIA xStock (NVDAx) - 7 day price</h3>
+        <span class="muted">Source: CoinGecko /coins/markets, sparkline 7d</span>
+      </div>
+      <canvas id="mainChart" height="180"></canvas>
+      <div class="token-tabs" id="tokenTabs"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="portfolioPanel">
+    <div class="panel-head">
+      <h2>Simulated Portfolio</h2>
+      <button id="resetBtn" class="btn btn-danger-ghost">Reset simulation</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Virtual USDC balance</span><strong id="usdcBalance">$10,000.00</strong></div>
+      <div class="stat"><span>Positions value</span><strong id="positionsValue">$0.00</strong></div>
+      <div class="stat"><span>Total portfolio value</span><strong id="totalValue">$10,000.00</strong></div>
+      <div class="stat"><span>Unrealized P&amp;L</span><strong id="pnl">$0.00</strong></div>
+    </div>
+    <div id="positionsList" class="positions"></div>
+  </section>
+
+  <section class="panel" id="rulesPanel">
+    <div class="panel-head">
+      <h2>Automation Rules</h2>
+      <span class="muted">Rules are evaluated against live prices every 30 seconds.</span>
+    </div>
+    <form id="ruleForm" class="rule-form">
+      <label>Rule type
+        <select id="ruleType">
+          <option value="dca">DCA: buy on a schedule</option>
+          <option value="limit">Limit buy: buy when price drops</option>
+          <option value="stoploss">Stop-loss: sell when price drops from entry</option>
+        </select>
+      </label>
+      <label>Token
+        <select id="ruleToken"></select>
+      </label>
+      <label id="amountLabel">Amount per buy (USDC)
+        <input id="ruleAmount" type="number" min="1" step="1" value="100" required>
+      </label>
+      <label id="intervalLabel">Interval
+        <select id="ruleInterval">
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+        </select>
+      </label>
+      <label id="dropLabel" class="hidden">Buy when price drops by (%)
+        <input id="ruleDrop" type="number" min="0.5" max="90" step="0.5" value="5">
+      </label>
+      <label id="stopLabel" class="hidden">Sell when price drops by (%) from entry
+        <input id="ruleStop" type="number" min="0.5" max="90" step="0.5" value="8">
+      </label>
+      <label>Rule name (optional)
+        <input id="ruleName" type="text" placeholder="e.g. Weekly NVDA DCA" maxlength="60">
+      </label>
+      <button type="submit" class="btn btn-primary">Create rule</button>
+    </form>
+    <p class="hint" id="ruleHint">DCA buys the amount above every interval at the live price, as long as virtual USDC is available.</p>
+    <div id="rulesList" class="rules"></div>
+  </section>
+
+  <section class="panel" id="enginePanel">
+    <div class="panel-head">
+      <h2>Simulation Engine</h2>
+      <span class="muted" id="engineStatus">Next automatic evaluation in 30s</span>
+    </div>
+    <div class="engine-actions">
+      <button id="tickBtn" class="btn btn-primary">Simulate tick</button>
+      <button id="demoBtn" class="btn btn-accent">Demo trigger: run all active rules now</button>
+      <span class="muted">A tick evaluates every active rule against the latest live price. Demo trigger forces execution at the current live price, for video demos.</span>
+    </div>
+    <div id="engineLog" class="engine-log"></div>
+  </section>
+
+  <section class="panel" id="historyPanel">
+    <div class="panel-head">
+      <h2>Execution History</h2>
+      <span class="muted" id="historyCount">0 executions</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Rule</th><th>Action</th><th>Token</th><th>Exec price</th><th>Qty</th><th>Amount (USDC)</th><th>Mode</th></tr></thead>
+        <tbody id="historyBody"><tr><td colspan="8" class="muted">No executions yet. Create a rule and press Simulate tick, or use Demo trigger.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>StockPilot</strong> | Base Stocks Maxxing Builder Quest 2026 | Track: Programmable Stock Markets | Network: Base Sepolia (simulation)</p>
+  <p class="muted">Market data: CoinGecko public API (api.coingecko.com). Tokens: xStocks by Backed Finance (AAPLx, TSLAx, NVDAx, MSTRx, SPYx). This app is a simulation for the builder quest and is not investment advice.</p>
+  <p class="muted">Data sources: <a href="https://www.coingecko.com/en/rwa/issuers/xstocks" target="_blank" rel="noopener">CoinGecko xStocks</a> | <a href="https://xstocks.com" target="_blank" rel="noopener">xstocks.com</a> | <a href="https://backed.fi" target="_blank" rel="noopener">backed.fi</a></p>
+</footer>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
