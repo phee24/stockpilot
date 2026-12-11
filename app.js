@@ -475,7 +475,7 @@ function init() {
       pos.qty += qty;
       pf.positions[id] = pos;
       savePortfolio(pf);
-      recordHistory({ name: "Manual sim buy" }, "BUY", p.price, qty, amount, "Manual");
+      recordHistory({ name: "Manual sim buy", token: id }, "BUY", p.price, qty, amount, "Manual");
       renderPortfolio();
       toast(`Simulated buy: ${fmtQty(qty)} ${tokenById(id).symbol} @ ${fmtPrice(p.price)} (live).`);
       return;
